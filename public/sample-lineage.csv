@@ -1,0 +1,12 @@
+source_node,target_node,node_color,source_x,source_y,target_x,target_y
+raw_orders,staging_orders,#3b82f6,0,0,300,0
+raw_customers,staging_customers,#3b82f6,0,120,300,120
+raw_products,staging_products,#3b82f6,0,240,300,240
+staging_orders,transform_orders,#2a9d8f,300,0,600,0
+staging_customers,transform_customers,#2a9d8f,300,120,600,120
+staging_products,transform_products,#2a9d8f,300,240,600,240
+transform_orders,warehouse_sales,#8b5cf6,600,0,900,60
+transform_customers,warehouse_sales,#8b5cf6,600,120,900,60
+transform_products,warehouse_inventory,#8b5cf6,600,240,900,200
+warehouse_sales,dashboard_revenue,#e63946,900,60,1200,60
+warehouse_inventory,dashboard_inventory,#e63946,900,200,1200,200
