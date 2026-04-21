@@ -1,22 +1,35 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Plus } from 'lucide-react'
 import { motion } from 'framer-motion'
-import useBoardStore from '../../store/useBoardStore'
+import { useSelector } from 'react-redux'
+import { selectBoards } from '../../store/boardSlice'
 import BoardCard from './BoardCard'
 import EmptyState from '../../components/EmptyState'
+import BoardTypeModal from './BoardTypeModal'
 
 export default function HomePage() {
-  const boards = useBoardStore((s) => s.boards)
-  const createBoard = useBoardStore((s) => s.createBoard)
+  const boards = useSelector(selectBoards)
   const navigate = useNavigate()
+  const [modalOpen, setModalOpen] = useState(false)
 
-  const handleCreate = () => {
-    const id = createBoard()
-    navigate(`/playground/${id}`)
+  const handleSelectType = (type) => {
+    const id = crypto.randomUUID?.() ??
+      'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0
+        return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16)
+      })
+    setModalOpen(false)
+    navigate(`/playground/${id}?type=${type}`)
   }
 
   if (boards.length === 0) {
-    return <EmptyState onAction={handleCreate} actionLabel="Create First Lineage" />
+    return (
+      <>
+        <EmptyState onAction={() => setModalOpen(true)} actionLabel="Create First Lineage" />
+        <BoardTypeModal open={modalOpen} onClose={() => setModalOpen(false)} onSelect={handleSelectType} />
+      </>
+    )
   }
 
   return (
@@ -33,7 +46,7 @@ export default function HomePage() {
         <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
-          onClick={handleCreate}
+          onClick={() => setModalOpen(true)}
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-white
             bg-gradient-to-r from-brand-500 to-brand-600
             hover:from-brand-600 hover:to-brand-700
@@ -45,11 +58,21 @@ export default function HomePage() {
         </motion.button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <motion.div
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+        initial="hidden"
+        animate="visible"
+        variants={{
+          hidden: {},
+          visible: { transition: { staggerChildren: 0.05 } },
+        }}
+      >
         {boards.map((board, i) => (
           <BoardCard key={board.id} board={board} index={i} />
         ))}
-      </div>
+      </motion.div>
+
+      <BoardTypeModal open={modalOpen} onClose={() => setModalOpen(false)} onSelect={handleSelectType} />
     </div>
   )
 }

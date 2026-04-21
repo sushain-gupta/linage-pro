@@ -11,13 +11,15 @@ export function parseCsv(csvText) {
 	if (lines.length < 2) return { nodes: [], edges: [], hasPositions: false };
 
 	const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
-	const sourceIdx = headers.indexOf("source_node");
-	const targetIdx = headers.indexOf("target_node");
-	const colorIdx = headers.indexOf("node_color");
-	const sxIdx = headers.indexOf("source_x");
-	const syIdx = headers.indexOf("source_y");
-	const txIdx = headers.indexOf("target_x");
-	const tyIdx = headers.indexOf("target_y");
+  const sourceIdx = headers.indexOf("source_node");
+  const targetIdx = headers.indexOf("target_node");
+  const colorIdx = headers.indexOf("node_color");
+  const sxIdx = headers.indexOf("source_x");
+  const syIdx = headers.indexOf("source_y");
+  const txIdx = headers.indexOf("target_x");
+  const tyIdx = headers.indexOf("target_y");
+  const dottedIdx = headers.indexOf("edge_dotted");
+  const typeIdx = headers.indexOf("edge_type");
 
 	if (sourceIdx === -1 || targetIdx === -1) {
 		throw new Error('CSV must have "source_node" and "target_node" columns');
@@ -73,13 +75,17 @@ export function parseCsv(csvText) {
 			nodeSet.get(target).position = targetPos;
 		}
 
-		edges.push({
-			id: `edge_${source}_${target}`,
-			source: `csv_${source}`,
-			target: `csv_${target}`,
-			type: "default",
-			style: { strokeWidth: 2 },
-		});
+    const dotted = dottedIdx !== -1 && cols[dottedIdx] === "1";
+    const type = typeIdx !== -1 && cols[typeIdx] ? cols[typeIdx] : "default";
+
+    edges.push({
+      id: `edge_${source}_${target}`,
+      source: `csv_${source}`,
+      target: `csv_${target}`,
+      type,
+      style: { strokeWidth: 2 },
+      data: { dotted, type },
+    });
 	}
 
 	const nodes = Array.from(nodeSet.entries()).map(([name, data]) => ({

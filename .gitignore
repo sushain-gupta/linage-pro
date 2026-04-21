@@ -19,5 +19,9 @@ Thumbs.db
 # Vite cache
 .vite/
 
-# Excel (data files)
+# data files
 *.xlsx
+*.csv
+*.py
+sql/
+dags/
